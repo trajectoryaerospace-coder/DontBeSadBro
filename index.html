@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Friend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, #001f4d 0%, #004080 50%, #0066cc 100%);
+            transition: background 2.5s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.pink-mode {
+            background: linear-gradient(180deg, #4a1525 0%, #a83257 50%, #ff7da7 100%);
+        }
+
+        body.breathe-blue-mode {
+            background: linear-gradient(180deg, #00112c 0%, #002d5a 50%, #0052a3 100%);
+        }
+
+        /* --- Start Overlay Screen --- */
+        .start-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #001f4d 0%, #004080 50%, #0066cc 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .start-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            border-radius: 30px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* --- Bottom Status UI --- */
+        .bottom-ui-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            padding-bottom: 25px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .bottom-ui-container.show {
+            opacity: 1;
+        }
+
+        .progress-container {
+            width: 80%;
+            max-width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: background 2s ease;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 2px;
+        }
+
+        .timer-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            font-weight: 300;
+            margin-top: 6px;
+            letter-spacing: 1px;
+            transition: color 2s ease;
+        }
+
+        /* Ambient background */
+        .background-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            bottom: -100px;
+            animation: floatUp 12s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-110vh); opacity: 0; }
+        }
+
+        .content-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* Concentric Circles */
+        .circle-bg {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+            z-index: -1;
+            transition: all 2s ease-in-out;
+        }
+        .circle-1 { width: 280px; height: 280px; animation: circlePulse 5s ease-in-out infinite alternate; }
+        .circle-2 { width: 340px; height: 340px; animation: circlePulse 7s ease-in-out infinite alternate 1s; }
+        .circle-3 { width: 400px; height: 400px; animation: circlePulse 9s ease-in-out infinite alternate 2s; }
+
+        @keyframes circlePulse {
+            0% { transform: scale(0.95); border-color: rgba(255, 255, 255, 0.08); }
+            100% { transform: scale(1.05); border-color: rgba(255, 255, 255, 0.2); }
+        }
+
+        /* Solid Visibility Pulsating Heart */
+        .heart-bg {
+            position: absolute;
+            font-size: 24rem;
+            color: rgba(255, 255, 255, 0);
+            z-index: -2;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: all 2.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .heart-bg.show {
+            color: rgba(255, 255, 255, 0.35);
+            transform: translate(-50%, -50%) scale(1);
+            animation: giantHeartPulse 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 30px rgba(255, 100, 150, 0.5));
+        }
+
+        @keyframes giantHeartPulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.35; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.55; }
+        }
+
+        .message-container {
+            padding: 30px;
+            text-align: center;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .fade-text {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.9rem;
+            font-weight: 300;
+            line-height: 1.5;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            opacity: 0;
+            transform: scale(0.97);
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            display: none;
+        }
+
+        .fade-text.active {
+            display: block;
+            opacity: 0.95;
+            transform: scale(1);
+            animation: textPulse 4s ease-in-out infinite alternate;
+        }
+
+        .fade-text.pink-text {
+            text-shadow: 0 0 25px rgba(255, 182, 193, 0.9), 0 0 10px rgba(255, 255, 255, 0.5);
+            font-weight: 400;
+        }
+
+        @keyframes textPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+
+        /* --- Memory Grid Layout --- */
+        .memory-grid {
+            position: absolute;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 85%;
+            max-width: 340px;
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+        }
+
+        .memory-grid.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .photo-frame {
+            background: white;
+            padding: 6px 6px 16px 6px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            transition: opacity 1.2s ease-out, transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            height: auto; 
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: auto; 
+            display: block;
+        }
+
+        .photo-frame:nth-child(1) { transform: rotate(-3deg) scale(0.8) translateY(20px); }
+        .photo-frame:nth-child(2) { transform: rotate(4deg) scale(0.8) translateY(20px); }
+        .photo-frame:nth-child(3) { transform: rotate(-2deg) scale(0.8) translateY(20px); }
+        .photo-frame:nth-child(4) { transform: rotate(3deg) scale(0.8) translateY(20px); }
+
+        .photo-frame.pop { opacity: 1; }
+        .photo-frame.pop:nth-child(1) { transform: rotate(-3deg) scale(1) translateY(0); }
+        .photo-frame.pop:nth-child(2) { transform: rotate(4deg) scale(1) translateY(0); }
+        .photo-frame.pop:nth-child(3) { transform: rotate(-2deg) scale(1) translateY(0); }
+        .photo-frame.pop:nth-child(4) { transform: rotate(3deg) scale(1) translateY(0); }
+
+        /* --- Breathe Section --- */
+        .breathe-container {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            z-index: 6;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .breathe-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .breathe-text-top {
+            color: #ffffff;
+            font-size: 1.6rem;
+            font-weight: 400;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 191, 255, 0.6);
+            width: 320px;
+            line-height: 1.4;
+        }
+
+        .breathe-text-action {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-top: 40px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(0, 191, 255, 0.4);
+        }
+
+        .breathe-circle {
+            width: 140px;
+            height: 140px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.2);
+        }
+
+        .breathe-circle.animating {
+            animation: breatheCycle 10s ease-in-out infinite;
+        }
+
+        @keyframes breatheCycle {
+            0% { transform: scale(1); background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 30px rgba(0, 191, 255, 0.2); }
+            50% { transform: scale(1.5); background: rgba(255, 255, 255, 0.15); box-shadow: 0 0 50px rgba(0, 191, 255, 0.5); border-color: rgba(255,255,255,0.7); }
+            100% { transform: scale(1); background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 30px rgba(0, 191, 255, 0.2); }
+        }
+
+        /* --- Final Video Screen --- */
+        .video-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            z-index: 7;
+            pointer-events: none;
+            transition: opacity 2s ease-in-out;
+            background: #000;
+        }
+
+        .video-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="start-overlay" id="starter">
+        <button class="start-btn" onclick="initializeExperience()">HEYWOO BROO CLICK HEREE</button>
+    </div>
+
+    <div class="bottom-ui-container" id="ui-deck">
+        <div class="progress-container">
+            <div class="progress-bar" id="bar"></div>
+        </div>
+        <div class="timer-text" id="timer">4.6s</div>
+    </div>
+
+    <div class="background-container" id="bg-container">
+        <div class="particle" style="width:40px; height:40px; left:15%; animation-duration:9s;"></div>
+        <div class="particle" style="width:70px; height:70px; left:35%; animation-duration:14s; animation-delay:1s;"></div>
+        <div class="particle" style="width:30px; height:30px; left:65%; animation-duration:8s; animation-delay:3s;"></div>
+        <div class="particle" style="width:60px; height:60px; left:80%; animation-duration:11s; animation-delay:0.5s;"></div>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="circle-bg circle-1" id="c1"></div>
+        <div class="circle-bg circle-2" id="c2"></div>
+        <div class="circle-bg circle-3" id="c3"></div>
+
+        <div class="heart-bg" id="giant-heart">♥</div>
+
+        <div class="message-container">
+            <h1 class="fade-text active" id="p1">HEYWOO BRORO I KNOW YOURE DOWNN</h1>
+            <h1 class="fade-text" id="p2">EVERYTHING WILL BE OKAY BROR, IM ALWAYS THERE FOR YOUU</h1>
+            <h1 class="fade-text" id="p3">IF YOU NEED SOMEONE TO TALK TO, OR ANYONE BESIDES YOU, YOU HAVE ME OKAYY</h1>
+            <h1 class="fade-text pink-text" id="p4">I loveee youuu smmm</h1>
+        </div>
+
+        <div class="memory-grid" id="memories">
+            <div class="photo-frame"><img src="1.jpeg" alt="Memory 1"></div>
+            <div class="photo-frame"><img src="2.jpeg" alt="Memory 2"></div>
+            <div class="photo-frame"><img src="3.jpeg" alt="Memory 3"></div>
+            <div class="photo-frame"><img src="4.jpeg" alt="Memory 4"></div>
+        </div>
+
+        <div class="breathe-container" id="breathe-screen">
+            <div class="breathe-text-top">BE CALMM BROR AND DONT STRESS</div>
+            <div class="breathe-circle" id="breathe-ring"></div>
+            <div class="breathe-text-action" id="breathe-label">Breathe In</div>
+        </div>
+
+        <div class="video-container" id="video-screen">
+            <video id="my-video" controls playsinline>
+                <source src="23.mp4" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        const textDelay = 4600; 
+        const breatheDelay = 10000; 
+        let currentStep = 1;
+        
+        let startTime;
+        let timerInterval;
+        let activeDelay = textDelay;
+
+        // Triggers once the user presses the 'Start' button interface
+        function initializeExperience() {
+            const starter = document.getElementById('starter');
+            starter.style.opacity = '0';
+            
+            setTimeout(() => {
+                starter.style.display = 'none';
+                document.getElementById('ui-deck').classList.add('show');
+                
+                // Fire loop calculations
+                startTimerTracker();
+                setTimeout(switchPage, textDelay);
+            }, 1000);
+        }
+
+        function startTimerTracker() {
+            clearInterval(timerInterval);
+            startTime = Date.now();
+            
+            timerInterval = setInterval(() => {
+                let elapsed = Date.now() - startTime;
+                let progress = (elapsed / activeDelay) * 100;
+                
+                if (progress >= 100) progress = 100;
+                document.getElementById('bar').style.width = `${progress}%`;
+                
+                let remaining = ((activeDelay - elapsed) / 1000).toFixed(1);
+                if (remaining < 0) remaining = "0.0";
+                
+                document.getElementById('timer').innerText = `${remaining}s`;
+            }, 50);
+        }
+
+        function switchPage() {
+            if (currentStep >= 4) return;
+
+            const currentText = document.getElementById(`p${currentStep}`);
+            const nextText = document.getElementById(`p${currentStep + 1}`);
+
+            currentText.style.opacity = '0';
+            currentText.style.transform = 'scale(0.97)';
+
+            setTimeout(() => {
+                currentText.style.display = 'none';
+                currentText.classList.remove('active');
+                
+                nextText.style.display = 'block';
+                nextText.offsetHeight; 
+                nextText.classList.add('active');
+
+                currentStep++;
+                startTimerTracker();
+
+                if (currentStep === 4) {
+                    activateFinalMode();
+                } else {
+                    setTimeout(switchPage, textDelay);
+                }
+            }, 1000);
+        }
+
+        function activateFinalMode() {
+            document.body.classList.add('pink-mode');
+            document.getElementById('giant-heart').classList.add('show');
+
+            const container = document.getElementById('bg-container');
+            container.innerHTML = ''; 
+
+            for (let i = 0; i < 12; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '♥';
+                heart.style.position = 'absolute';
+                heart.style.color = `rgba(255, ${100 + Math.random() * 100}, ${150 + Math.random() * 100}, ${0.2 + Math.random() * 0.4})`;
+                heart.style.fontSize = `${15 + Math.random() * 30}px`;
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.bottom = '-50px';
+                heart.style.animation = `floatUp ${6 + Math.random() * 6}s infinite linear`;
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(heart);
+            }
+
+            setTimeout(revealMemoryLane, textDelay);
+        }
+
+        function revealMemoryLane() {
+            clearInterval(timerInterval);
+            document.getElementById('bar').style.width = '100%';
+            document.getElementById('timer').innerHTML = '💖';
+
+            const finalTxt = document.getElementById('p4');
+            finalTxt.style.opacity = '0';
+            finalTxt.style.transform = 'scale(0.95)';
+
+            setTimeout(() => {
+                finalTxt.style.display = 'none';
+                
+                const grid = document.getElementById('memories');
+                grid.classList.add('show');
+
+                const photos = document.querySelectorAll('.photo-frame');
+                photos.forEach((photo, idx) => {
+                    setTimeout(() => {
+                        photo.classList.add('pop');
+                    }, idx * 600);
+                });
+
+                setTimeout(startBreathingExercise, 6000);
+            }, 1000);
+        }
+
+        function startBreathingExercise() {
+            const grid = document.getElementById('memories');
+            grid.style.opacity = '0';
+
+            setTimeout(() => {
+                grid.style.display = 'none';
+                document.getElementById('giant-heart').style.display = 'none';
+
+                document.body.className = 'breathe-blue-mode';
+
+                const breatheScreen = document.getElementById('breathe-screen');
+                breatheScreen.classList.add('show');
+
+                const ring = document.getElementById('breathe-ring');
+                ring.classList.add('animating');
+
+                const label = document.getElementById('breathe-label');
+                setInterval(() => {
+                    label.innerText = (label.innerText === "BREATHE IN") ? "BREATHE OUT" : "BREATHE IN";
+                }, 5000);
+
+                activeDelay = breatheDelay;
+                startTimerTracker();
+
+                setTimeout(revealVideoFinal, breatheDelay);
+            }, 1500);
+        }
+
+        function revealVideoFinal() {
+            clearInterval(timerInterval);
+            document.getElementById('ui-deck').style.display = 'none';
+            document.getElementById('breathe-screen').style.opacity = '0';
+
+            setTimeout(() => {
+                document.getElementById('breathe-screen').style.display = 'none';
+
+                const vidScreen = document.getElementById('video-screen');
+                vidScreen.classList.add('show');
+
+                // Plays directly with sound due to early start button activation
+                const videoEl = document.getElementById('my-video');
+                videoEl.play().catch(error => {
+                    console.log("Play failed: ", error);
+                });
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
